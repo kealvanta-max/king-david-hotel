@@ -133,3 +133,24 @@ test('simulated read-only role cannot approve a quote', async ({ page }) => {
   await page.getByRole('button', { name: 'Save draft proposal' }).click();
   await expect(page.locator('.admin-feedback.error')).toContainText(/permission/i);
 });
+
+test('home planning keeps dates and guests when moving into the demo flow', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Arrival', { exact: true }).fill(future(30));
+  await page.getByLabel('Departure', { exact: true }).fill(future(32));
+  await page.getByLabel('Guests', { exact: true }).selectOption('4');
+  await page.getByRole('button', { name: 'Explore demo stays' }).click();
+  await expect(page).toHaveURL(new RegExp(`/book\\?start=${future(30)}&end=${future(32)}&guests=4`));
+});
+
+test('narrow home has no overflow and mobile menu Escape restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await menu.click();
+  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
+});

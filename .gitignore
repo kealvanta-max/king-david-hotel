@@ -11,3 +11,9 @@ playwright-report/
 test-results/
 .data/
 .DS_Store
+
+# Installed skill libraries are restored from skills-lock.json
+.agents/
+.claude/skills/
+agent/skills/
+__pycache__/
